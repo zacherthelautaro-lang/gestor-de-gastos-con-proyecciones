@@ -16,4 +16,4 @@ PRODUCTO = "Gestor de Gastos"
 # y pegá acá su ID. Paso a paso en LEEME.md.
 [[kv_namespaces]]
 binding = "LICENCIAS"
-id = "PEGAR_ACA_EL_ID_DE_KV"
+id = "54bd68d84e3c49128ca5355c9acfdaf8"
