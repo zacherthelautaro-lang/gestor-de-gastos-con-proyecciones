@@ -11,9 +11,9 @@ PRECIO = "9900"          # precio en pesos, sin puntos
 VENTA_ACTIVA = "false"   # pasalo a "true" cuando cargues tu Access Token de Mercado Pago
 PRODUCTO = "Gestor de Gastos"
 
-# Base de datos donde se guardan las compras. Creala con:
-#   npx wrangler kv namespace create LICENCIAS
-# y pegá acá el id que te devuelve.
+# Base de datos donde se guardan las compras.
+# Creala en Cloudflare (Almacenamiento y bases de datos → KV → Crear, nombre LICENCIAS)
+# y pegá acá su ID. Paso a paso en LEEME.md.
 [[kv_namespaces]]
 binding = "LICENCIAS"
 id = "PEGAR_ACA_EL_ID_DE_KV"
