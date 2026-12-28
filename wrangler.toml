@@ -1,0 +1,19 @@
+# Configuración de la tienda del Gestor de Gastos en Cloudflare Workers.
+name = "gestor-de-gastos"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+# Archivos de la página (la app comprada está en public/_app y solo se entrega con un link válido)
+assets = { directory = "./public", binding = "ASSETS", run_worker_first = true }
+
+[vars]
+PRECIO = "9900"          # precio en pesos, sin puntos
+VENTA_ACTIVA = "false"   # pasalo a "true" cuando cargues tu Access Token de Mercado Pago
+PRODUCTO = "Gestor de Gastos"
+
+# Base de datos donde se guardan las compras. Creala con:
+#   npx wrangler kv namespace create LICENCIAS
+# y pegá acá el id que te devuelve.
+[[kv_namespaces]]
+binding = "LICENCIAS"
+id = "PEGAR_ACA_EL_ID_DE_KV"

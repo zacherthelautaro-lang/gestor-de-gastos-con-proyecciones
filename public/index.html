@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestor de Gastos</title>
+<meta name="description" content="Anotá cada gasto en segundos, mirá en qué se te va la plata y planificá el mes que viene. App para el celular, pago único.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¿A dónde se fue tu sueldo? · Gestor de Gastos">
+<meta property="og:description" content="Anotá cada gasto en segundos y mirá en qué se te va la plata. App para el celular, pago único.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1f8f">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Portada violeta con la frase del tablero como protagonista; demo en un celular; compra sobre lila. */
+:root {
+  --tinta: #15122b; --violeta: #4536c2; --noche: #2b1f8f; --lila: #d9d4ff; --fondo: #f4f3fb; --papel: #ffffff;
+  --linea: #dcd8f0; --suave: #4b4766; --verde: #0a7d0a; --naranja: #eb6834; --azul: #2a78d6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --texto: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 17px/1.55 var(--texto); font-variant-numeric: tabular-nums; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+h2 { font-size: clamp(32px, 5vw, 50px); font-weight: 800; }
+p { margin: 0; }
+a { color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--violeta); outline-offset: 3px; border-radius: 8px; }
+.w { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.btn { display: inline-block; background: var(--lila); color: var(--tinta); font: 700 18px/1.2 var(--texto); text-decoration: none; padding: 18px 28px; border-radius: 14px; border: 0; cursor: pointer; transition: transform .15s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.oscuro { background: var(--tinta); color: #fff; }
+.btn[disabled] { opacity: .55; cursor: default; transform: none; }
+.nota { font-size: 15px; margin-top: 12px; opacity: .85; }
+
+/* Portada */
+.hero { background: var(--noche); color: #fff; padding-block: 24px 72px; overflow: hidden; }
+.marca { display: flex; align-items: center; gap: 10px; font: 800 19px var(--display); letter-spacing: -0.02em; }
+.marca i { width: 34px; height: 34px; border-radius: 10px; background: var(--lila); color: var(--noche); display: grid; place-items: center; font-style: normal; }
+.marca a { margin-left: auto; font: 600 15px var(--texto); opacity: .85; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; margin-top: 56px; }
+.hero h1 { font-size: clamp(48px, 8.5vw, 100px); font-weight: 800; letter-spacing: -0.045em; line-height: .95; }
+.hero h1 em { font-style: normal; color: var(--lila); }
+.bajada { font-size: clamp(18px, 2vw, 21px); line-height: 1.45; margin: 24px 0 30px; max-width: 32em; color: #e7e4ff; }
+
+/* Tarjeta del tablero en la portada */
+.tarjeta { background: var(--papel); color: var(--tinta); border-radius: 22px; padding: 24px; box-shadow: 0 30px 60px rgba(8, 4, 40, .35); transform: rotate(1.5deg); }
+.tarjeta .eti { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.tarjeta .frase { font: 600 20px/1.4 var(--texto); margin: 10px 0 18px; }
+.tarjeta .frase b { font-weight: 800; }
+.fila-b { display: grid; grid-template-columns: 7.5em 1fr 3.2em; gap: 10px; align-items: center; font-size: 14px; margin: 9px 0; }
+.fila-b i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--azul); }
+.fila-b span:last-child { text-align: right; color: var(--suave); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.chip { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.chip.ok { background: #e3f3e3; color: var(--verde); }
+.chip.mal { background: #fbe5e5; color: #c22f2f; }
+
+/* Demo */
+.demo { padding-block: 84px; }
+.escena { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; margin-top: 36px; }
+.tel { width: 340px; height: 680px; border-radius: 46px; border: 10px solid var(--tinta); overflow: hidden; background: var(--fondo); box-shadow: 0 24px 50px rgba(21, 18, 43, .18); }
+.tel iframe { width: 100%; height: 100%; border: 0; display: block; }
+.intro { color: var(--suave); margin-top: 14px; max-width: 36em; }
+.probar { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.probar li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.probar li > span { width: 44px; height: 44px; border-radius: 12px; background: var(--lila); display: grid; place-items: center; font: 800 18px var(--display); }
+.probar div > b { display: block; font-size: 18px; }
+.probar p { color: var(--suave); }
+
+/* Qué hace */
+.b { padding-block: 84px; }
+.blanco { background: var(--papel); border-block: 1px solid var(--linea); }
+.lista { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; margin-top: 40px; }
+.lista div { border-top: 1px solid var(--linea); padding: 20px 0; }
+.lista b { display: block; font: 700 20px/1.25 var(--display); letter-spacing: -0.01em; margin-bottom: 4px; }
+.lista p { color: var(--suave); }
+
+/* Cómo lo recibís */
+.pasos ol { list-style: none; counter-reset: p; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.pasos li { counter-increment: p; border-top: 3px solid var(--tinta); padding-top: 14px; }
+.pasos li::before { content: counter(p); font: 800 36px/1 var(--display); display: block; margin-bottom: 10px; color: var(--violeta); }
+.pasos b { display: block; font-size: 19px; margin-bottom: 4px; }
+.pasos p { color: var(--suave); }
+
+/* Compra */
+.compra { background: var(--lila); padding-block: 84px; }
+.compra .w { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.precio { font: 800 clamp(76px, 13vw, 150px)/.9 var(--display); letter-spacing: -0.06em; }
+.precio small { font-size: .38em; vertical-align: .9em; margin-right: .08em; letter-spacing: -0.02em; }
+.incluye { list-style: none; padding: 0; margin: 0 0 24px; }
+.incluye li { padding: 8px 0 8px 32px; position: relative; }
+.incluye li::before { content: ""; position: absolute; left: 3px; top: 15px; width: 14px; height: 7px; border: solid var(--tinta); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.compra label { display: block; font-weight: 700; margin-bottom: 6px; }
+.compra label span { display: block; font-weight: 400; font-size: 15px; color: var(--suave); }
+.compra input { width: 100%; font: inherit; padding: 15px; border: 2px solid var(--tinta); border-radius: 12px; background: #fff; margin: 6px 0 14px; }
+.compra .btn { width: 100%; }
+
+/* Preguntas */
+.dos { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
+details { border-top: 1px solid var(--linea); } details:last-child { border-bottom: 1px solid var(--linea); }
+summary { cursor: pointer; font-weight: 700; padding: 18px 36px 18px 0; list-style: none; position: relative; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 6px; top: 12px; font-size: 24px; font-weight: 400; }
+details[open] summary::after { content: "–"; }
+details p { padding: 0 30px 20px 0; color: var(--suave); max-width: 46em; }
+footer { padding-block: 28px 40px; font-size: 15px; color: var(--suave); display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.fija { display: none; }
+
+@media (max-width: 860px) {
+  .hero-grid, .escena, .compra .w, .dos { grid-template-columns: 1fr; gap: 32px; }
+  .hero-grid { margin-top: 36px; }
+  .tarjeta { transform: none; }
+  .escena { justify-items: center; }
+  .escena > div { width: 100%; }
+  .tel { width: min(340px, 100%); height: 640px; }
+  .lista, .pasos ol { grid-template-columns: 1fr; }
+  .demo, .b, .compra { padding-block: 60px; }
+  .hero .btn { display: block; text-align: center; }
+  footer { padding-bottom: 110px; }
+  .fija { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9; text-align: center; background: var(--tinta); color: #fff;
+    box-shadow: 0 8px 30px rgba(21, 18, 43, .35); transform: translateY(160%); transition: transform .25s; visibility: hidden; }
+  .fija.ver { transform: none; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .fija { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="w">
+  <div class="marca"><i aria-hidden="true">$</i>Gestor de Gastos<a href="/recuperar">Ya compré</a></div>
+  <div class="hero-grid">
+    <div>
+      <h1>¿A dónde se fue <em>tu sueldo?</em></h1>
+      <p class="bajada">Anotá cada gasto en segundos desde el celular y mirá, mes a mes, en qué se te va la plata. Planificá el mes que viene antes de que empiece.</p>
+      <a class="btn" href="#comprar">Quiero mi gestor<span class="px"></span></a>
+      <p class="nota">Pago único, sin suscripción.</p>
+    </div>
+    <div class="tarjeta" aria-label="Ejemplo del tablero">
+      <p class="eti">Tu mes, en una frase</p>
+      <p class="frase">De cada $100 que ganaste, se fueron <b>$34 en vivienda</b>, <b>$15 en súper</b> y <b>$6 en delivery</b>. Te quedaron <b>$13</b>.</p>
+      <div class="fila-b"><span>Vivienda</span><i style="width:100%"></i><span>39%</span></div>
+      <div class="fila-b"><span>Supermercado</span><i style="width:44%"></i><span>17%</span></div>
+      <div class="fila-b"><span>Servicios</span><i style="width:19%"></i><span>7%</span></div>
+      <div class="fila-b"><span>Delivery</span><i style="width:16%"></i><span>6%</span></div>
+      <div class="chips"><span class="chip ok">✓ Súper dentro del plan</span><span class="chip mal">✕ Delivery: te pasaste $8.500</span></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="demo" id="demo"><div class="w">
+  <h2>Probala antes de comprar</h2>
+  <p class="intro">Es la app de verdad, con datos de ejemplo. Lo que cargues acá se borra al cerrar la página.</p>
+  <div class="escena">
+    <div class="tel"><iframe src="/demo" title="Demo del Gestor de Gastos" loading="lazy"></iframe></div>
+    <ol class="probar">
+      <li><span>1</span><div><b>Cargá un gasto</b><p>Tocá <b>+ Cargar</b>, poné el monto, elegí en qué gastaste y con qué pagaste. Si fue con tarjeta de crédito, elegí las cuotas.</p></div></li>
+      <li><span>2</span><div><b>Mirá el tablero</b><p>Cuánto entró, cuánto salió, cuánto te quedó y en qué categoría se te va más.</p></div></li>
+      <li><span>3</span><div><b>Planificá el mes que viene</b><p>En <b>Presupuesto</b> le ponés un tope a cada categoría. Las cuotas que ya tenés aparecen solas.</p></div></li>
+      <li><span>4</span><div><b>Mirá tu patrimonio</b><p>En <b>Patrimonio</b> y <b>Cotizaciones</b> ves cuánto tenés de verdad, con el dólar de hoy.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="b blanco" id="que-hace"><div class="w">
+  <h2>Todo lo que hace</h2>
+  <div class="lista">
+    <div><b>Anotás en segundos</b><p>Monto, categoría y medio de pago: efectivo, débito, crédito, transferencia, billetera virtual o débito automático.</p></div>
+    <div><b>Entiende las cuotas</b><p>Si comprás en 6 cuotas, cada cuota cae en su mes. Siempre sabés cuánto tenés comprometido.</p></div>
+    <div><b>Te dice en qué se te va</b><p>Un tablero con ingresos, gastos, ahorro y una frase clara: de cada $100, cuánto fue a cada cosa.</p></div>
+    <div><b>Planificás el mes</b><p>Ponés cuánto vas a cobrar y un tope por categoría. Después ves si cumpliste, categoría por categoría.</p></div>
+    <div><b>Presupuesto base</b><p>Cuánto querés gastar en un mes normal, pasado a semana, año y dólares. Se aplica solo a cada mes nuevo.</p></div>
+    <div><b>Tu año en una pantalla</b><p>El resumen anual mes por mes y un mapa de calor que muestra en qué categoría y en qué mes se te fue más.</p></div>
+    <div><b>Cotizaciones en vivo</b><p>Dólar oficial, blue, MEP, CCL, cripto y tarjeta, euro y bitcoin, actualizados solos. Elegís con qué dólar calcular todo.</p></div>
+    <div><b>Tu patrimonio real</b><p>Pesos, dólares, euros, inversiones y cripto en un solo lugar, valuados con la cotización de hoy.</p></div>
+    <div><b>Deudas bajo control</b><p>Lo que debés y lo que te deben, con cada pago registrado y el saldo calculado solo, en pesos o en dólares.</p></div>
+    <div><b>Provisiones</b><p>Cargás lo que querés comprar y para cuándo, y te dice cuánto separar por mes para llegar.</p></div>
+    <div><b>Inversiones, imprevistos y trámites</b><p>Categorías pensadas para la vida real. Lo que invertís cuenta como ahorro, no como gasto.</p></div>
+    <div><b>Tus datos son tuyos</b><p>Todo queda guardado en tu celular. Nadie más lo ve, ni siquiera nosotros. Funciona sin internet.</p></div>
+  </div>
+</div></section>
+
+<section class="b pasos"><div class="w">
+  <h2>Cómo la recibís</h2>
+  <ol>
+    <li><b>Pagás con Mercado Pago</b><p>Una sola vez, con el medio que prefieras.</p></li>
+    <li><b>Recibís tu link al instante</b><p>Apenas se aprueba el pago, aparece tu acceso personal.</p></li>
+    <li><b>La instalás en el celu</b><p>Un toque y queda el ícono en tu pantalla, como cualquier app.</p></li>
+  </ol>
+</div></section>
+
+<section class="compra" id="comprar"><div class="w">
+  <div><p class="precio" id="precio"><small>$</small><span id="precioNum">—</span></p><p class="nota">Pago único. Sin suscripción.</p></div>
+  <div>
+    <ul class="incluye">
+      <li>La app para iPhone, Android y computadora</li>
+      <li>Presupuesto, resumen anual y control de cuotas</li>
+      <li>Patrimonio, deudas y provisiones con cotizaciones en vivo</li>
+      <li>Funciona en pesos, dólares, euros y otras monedas</li>
+      <li>Todas las mejoras futuras, sin pagar de nuevo</li>
+    </ul>
+    <form method="post" action="/comprar" id="formCompra">
+      <label for="mail">Tu mail<span>Lo usás para recuperar tu compra si cambiás de celular.</span></label>
+      <input id="mail" name="mail" type="email" autocomplete="email" autocapitalize="none" required placeholder="nombre@mail.com">
+      <button class="btn oscuro" id="pagar" disabled>Muy pronto a la venta</button>
+    </form>
+    <p class="nota" id="estado">Estamos terminando de preparar el pago.</p>
+    <p class="nota"><a href="/recuperar">Ya pagué y quiero volver a mi link</a></p>
+  </div>
+</div></section>
+
+<section class="b"><div class="w dos">
+  <h2>Preguntas</h2>
+  <div>
+    <details><summary>¿Quién ve mis datos?</summary><p>Nadie más que vos. Los gastos se guardan en tu propio celular, no en un servidor. Por eso conviene descargar una copia de seguridad de vez en cuando, desde Ajustes.</p></details>
+    <details><summary>¿Necesito internet?</summary><p>Solo la primera vez, para instalarla, y para actualizar las cotizaciones. Después abre y guarda sin conexión, usando la última cotización guardada.</p></details>
+    <details><summary>¿De dónde salen las cotizaciones?</summary><p>De fuentes públicas que se actualizan durante el día: DolarApi para el dólar y el euro, y CoinGecko para el bitcoin. Vos elegís si querés calcular con el dólar oficial, blue, MEP o cripto.</p></details>
+    <details><summary>¿Está en la App Store o en Google Play?</summary><p>No. Se instala desde tu link personal y queda el ícono en la pantalla de inicio, como cualquier app. Funciona en iPhone, Android y computadora.</p></details>
+    <details><summary>¿Hay que pagar todos los meses?</summary><p>No. Pagás una vez y es tuya, con las mejoras que vayan saliendo.</p></details>
+    <details><summary>¿Qué pasa si cambio de celular?</summary><p>Descargás la copia de seguridad en el celular viejo, abrís tu link en el nuevo y la restaurás desde Ajustes. Si perdiste el link, lo recuperás con tu número de operación y tu mail.</p></details>
+    <details><summary>¿Puedo pagar con tarjeta en cuotas?</summary><p>Sí, Mercado Pago te muestra las opciones disponibles para tu tarjeta al momento de pagar.</p></details>
+  </div>
+</div></section>
+
+<footer class="w"><span>Gestor de Gastos</span><a href="/recuperar">Recuperar mi compra</a><span id="contacto"></span></footer>
+<a class="btn fija" id="fija" href="#comprar">Quiero mi gestor<span class="px"></span></a>
+
+<script>
+/* ====== CONFIGURACIÓN ====== */
+var INSTAGRAM = '';   // tu usuario, sin @ (opcional)
+/* =========================== */
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  // El precio y si la venta está abierta los define el servidor (wrangler.toml)
+  fetch('/api/estado').then(function (r) { return r.json(); }).then(function (e) {
+    if (!e.precio) return;
+    var t = '$' + new Intl.NumberFormat('es-AR').format(e.precio);
+    $('precioNum').textContent = t.slice(1);
+    document.querySelectorAll('.px').forEach(function (x) { x.textContent = ' por ' + t; });
+    if (!e.activo) return;
+    $('pagar').disabled = false; $('pagar').textContent = 'Comprar por ' + t;
+    $('estado').textContent = 'Pagás con Mercado Pago y recibís tu link en el momento.';
+  }).catch(function () {});
+  $('formCompra').addEventListener('submit', function () { $('pagar').disabled = true; $('pagar').textContent = 'Abriendo Mercado Pago…'; });
+  window.addEventListener('pageshow', function () { if ($('pagar').textContent === 'Abriendo Mercado Pago…') location.reload(); });
+  if (INSTAGRAM) { var a = document.createElement('a'); a.href = 'https://instagram.com/' + INSTAGRAM; a.textContent = 'Dudas: @' + INSTAGRAM; $('contacto').appendChild(a); }
+
+  // Botón fijo en el celular: aparece al pasar la portada y se esconde en la demo y en la compra
+  if ('IntersectionObserver' in window) {
+    var v = {};
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { v[x.target.id || 'hero'] = x.isIntersecting; });
+      $('fija').classList.toggle('ver', !v.hero && !v.demo && !v.comprar);
+    });
+    [document.querySelector('.hero'), $('demo'), $('comprar')].forEach(function (x) { io.observe(x); });
+  }
+})();
+</script>
+</body>
+</html>
