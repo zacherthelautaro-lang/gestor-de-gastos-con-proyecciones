@@ -8,7 +8,7 @@ assets = { directory = "./public", binding = "ASSETS", run_worker_first = true }
 
 [vars]
 PRECIO = "12900"          # precio en pesos, sin puntos
-VENTA_ACTIVA = "false"   # pasalo a "true" cuando cargues tu Access Token de Mercado Pago
+VENTA_ACTIVA = "true"    # pasalo a "true" cuando cargues tu Access Token de Mercado Pago
 PRODUCTO = "Gestor de Gastos"
 
 # Base de datos donde se guardan las compras.
