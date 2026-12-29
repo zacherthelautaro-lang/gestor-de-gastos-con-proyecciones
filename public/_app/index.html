@@ -1589,7 +1589,9 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 8px 24px; }
 
   /* ---------- Demo y app instalable ---------- */
   if (DEMO) {
-    $('#bannerText').innerHTML = '<strong>Esta es la demo.</strong> Los datos son de ejemplo. Tocá <strong>+ Cargar</strong> y probá anotar un gasto.';
+    const suelta = window.top === window; // abierta a pantalla completa, no dentro de la página de venta
+    $('#bannerText').innerHTML = '<strong>Esta es la demo.</strong> Los datos son de ejemplo. Tocá <strong>+ Cargar</strong> y probá anotar un gasto.' +
+      (suelta ? ' <a href="/#comprar" style="font-weight:700;white-space:nowrap">Quiero la mía →</a> · <a href="/" style="white-space:nowrap">Volver</a>' : '');
     $('#btnClearExamples').textContent = 'Empezar vacío';
   } else {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

@@ -66,7 +66,10 @@ img { max-width: 100%; }
 .demo { padding-block: 84px; }
 .escena { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: center; margin-top: 36px; }
 .tel { width: 340px; height: 680px; border-radius: 46px; border: 10px solid var(--tinta); overflow: hidden; background: var(--fondo); box-shadow: 0 24px 50px rgba(21, 18, 43, .18); }
+.tel { position: relative; }
 .tel iframe { width: 100%; height: 100%; border: 0; display: block; }
+.abrir-demo { display: none; }
+.mas-func { display: none; }
 .intro { color: var(--suave); margin-top: 14px; max-width: 36em; }
 .probar { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
 .probar li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
@@ -119,9 +122,26 @@ footer { padding-block: 28px 40px; font-size: 15px; color: var(--suave); display
   .tarjeta { transform: none; }
   .escena { justify-items: center; }
   .escena > div { width: 100%; }
-  .tel { width: min(340px, 100%); height: 640px; }
+  .escena > .tel { width: min(290px, 80%); height: 430px; border-width: 8px; border-radius: 38px; }
+  .tel iframe { pointer-events: none; }
+  .abrir-demo { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; position: absolute; inset: 0; padding: 18px 16px 20px; text-align: center;
+    background: linear-gradient(to bottom, rgba(21, 18, 43, 0) 30%, rgba(21, 18, 43, .9) 72%); color: #fff; text-decoration: none; }
+  .abrir-demo span { background: var(--violeta); padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; box-shadow: 0 6px 18px rgba(21, 18, 43, .35); }
+  .abrir-demo small { font-size: 13px; opacity: .9; }
+  .probar { gap: 14px; }
+  .probar p { font-size: 15px; }
+  .lista { margin-top: 24px; }
+  .lista div { padding: 14px 0; }
+  .lista b { font-size: 17px; }
+  .lista p { font-size: 15px; }
+  .lista:not(.todas) div:nth-child(n+7) { display: none; }
+  .mas-func { display: block; width: 100%; margin-top: 8px; background: var(--papel); border: 1px solid var(--linea); color: var(--tinta); }
+  .lista.todas + .mas-func { display: none; }
+  .pasos ol { gap: 20px; margin-top: 24px; }
+  h2 { font-size: clamp(30px, 8.5vw, 40px); }
   .lista, .pasos ol { grid-template-columns: 1fr; }
-  .demo, .b, .compra { padding-block: 60px; }
+  .demo, .b, .compra { padding-block: 48px; }
+  .hero { padding-bottom: 48px; }
   .hero .btn { display: block; text-align: center; }
   footer { padding-bottom: 110px; }
   .fija { display: block; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 9; text-align: center; background: var(--tinta); color: #fff;
@@ -158,7 +178,7 @@ footer { padding-block: 28px 40px; font-size: 15px; color: var(--suave); display
   <h2>Probala antes de comprar</h2>
   <p class="intro">Es la app de verdad, con datos de ejemplo. Lo que cargues acá se borra al cerrar la página.</p>
   <div class="escena">
-    <div class="tel"><iframe src="/demo" title="Demo del Gestor de Gastos" loading="lazy"></iframe></div>
+    <div class="tel"><iframe src="/demo" title="Demo del Gestor de Gastos" loading="lazy"></iframe><a class="abrir-demo" href="/demo"><span>▶ Tocá para probarla</span><small>Se abre a pantalla completa. Volvés con la flecha de atrás.</small></a></div>
     <ol class="probar">
       <li><span>1</span><div><b>Cargá un gasto</b><p>Tocá <b>+ Cargar</b>, poné el monto, elegí en qué gastaste y con qué pagaste. Si fue con tarjeta de crédito, elegí las cuotas.</p></div></li>
       <li><span>2</span><div><b>Mirá el tablero</b><p>Cuánto entró, cuánto salió, cuánto te quedó y en qué categoría se te va más.</p></div></li>
@@ -170,7 +190,7 @@ footer { padding-block: 28px 40px; font-size: 15px; color: var(--suave); display
 
 <section class="b blanco" id="que-hace"><div class="w">
   <h2>Todo lo que hace</h2>
-  <div class="lista">
+  <div class="lista" id="lista">
     <div><b>Anotás en segundos</b><p>Monto, categoría y medio de pago: efectivo, débito, crédito, transferencia, billetera virtual o débito automático.</p></div>
     <div><b>Entiende las cuotas</b><p>Si comprás en 6 cuotas, cada cuota cae en su mes. Siempre sabés cuánto tenés comprometido.</p></div>
     <div><b>Te dice en qué se te va</b><p>Un tablero con ingresos, gastos, ahorro y una frase clara: de cada $100, cuánto fue a cada cosa.</p></div>
@@ -184,6 +204,7 @@ footer { padding-block: 28px 40px; font-size: 15px; color: var(--suave); display
     <div><b>Inversiones, imprevistos y trámites</b><p>Categorías pensadas para la vida real. Lo que invertís cuenta como ahorro, no como gasto.</p></div>
     <div><b>Tus datos son tuyos</b><p>Todo queda guardado en tu celular. Nadie más lo ve, ni siquiera nosotros. Funciona sin internet.</p></div>
   </div>
+  <button type="button" class="btn mas-func" id="masFunc" aria-controls="lista" aria-expanded="false">Ver las 12 funciones</button>
 </div></section>
 
 <section class="b pasos"><div class="w">
@@ -261,6 +282,8 @@ var INSTAGRAM = '';   // tu usuario, sin @ (opcional)
     [document.querySelector('.hero'), $('demo'), $('comprar')].forEach(function (x) { io.observe(x); });
   }
 })();
+  var mf = document.getElementById('masFunc');
+  if (mf) mf.addEventListener('click', function () { document.getElementById('lista').classList.add('todas'); mf.setAttribute('aria-expanded', 'true'); });
 </script>
 </body>
 </html>
