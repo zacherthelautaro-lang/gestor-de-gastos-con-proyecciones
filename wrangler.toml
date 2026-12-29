@@ -7,7 +7,7 @@ compatibility_date = "2025-06-01"
 assets = { directory = "./public", binding = "ASSETS", run_worker_first = true }
 
 [vars]
-PRECIO = "9900"          # precio en pesos, sin puntos
+PRECIO = "12900"          # precio en pesos, sin puntos
 VENTA_ACTIVA = "false"   # pasalo a "true" cuando cargues tu Access Token de Mercado Pago
 PRODUCTO = "Gestor de Gastos"
 
